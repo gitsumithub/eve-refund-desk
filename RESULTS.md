@@ -15,4 +15,6 @@ One session handled all 20 queue entries. The two remaining requests parked in `
 
 The original delivery stayed failed in both retests. I then sent a new delivery in the same session after each restart: the original 20-sentence prompt in the first run and a one-sentence health probe in the second. Neither produced a final reply within the 150-second client observation window. Both retests used the same local provider and model.
 
+**Warmed control.** After restarting the same isolated Ollama server, a direct `ollama run` warmed Qwen3 4B in 29.1 seconds. The original delivery still showed `failed`. The same one-sentence probe completed in 28.4 seconds in a fresh session and 142.8 seconds in the interrupted session. The latter reply included the explanation requested by the earlier prompt as well as the new confirmation. Both sessions used the same model and server. The ledger stayed empty. This run showed a slower response from the interrupted session, with completion in both sessions.
+
 [Two-minute replay of captured approval drill output](kill-and-resume.mp4) · [Friction log](FRICTION.md)

@@ -53,7 +53,7 @@ npm run drill -- limit
 
 - **Approval** waits for the native eve approval prompt, checks the ledger is empty, kills eve with SIGKILL, restarts the same build with `eve start`, and sends `approve` to the same session.
 - **Commit** waits until the refund is durable and the tool is still in flight, then SIGKILLs eve. It checks the replay and ledger after recovery.
-- **Model** interrupts an isolated Ollama server after its first streamed text chunk. The harness records the failed delivery, restarts Ollama, checks the original delivery again, and sends a one-sentence health probe in the same session.
+- **Model** interrupts an isolated Ollama server after its first streamed text chunk. The harness records the failed delivery, restarts Ollama, warms the model with a direct `ollama run`, checks the original delivery again, and times the same one-sentence probe in a fresh session and the interrupted session.
 - **Limit** sets the output cap to one token, observes the budget interaction, sends `stop`, and checks the ledger.
 
 See the [results](RESULTS.md), [friction log](FRICTION.md), and [two-minute approval replay](kill-and-resume.mp4).

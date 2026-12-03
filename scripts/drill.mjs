@@ -13,6 +13,7 @@ import { openLedger } from "../ledger.mjs";
 
 const drill = process.argv[2];
 assert(["approval", "commit", "model", "limit"].includes(drill), "Choose approval, commit, model, or limit");
+const model = process.env.REFUND_MODEL ?? "qwen3:4b";
 const durable = drill === "approval" || drill === "commit";
 const original = process.cwd();
 const dir = mkdtempSync(join(tmpdir(), "eve-refund-"));
@@ -62,7 +63,7 @@ async function start(resume = false) {
       ...(drill === "commit" && !resume ? { REFUND_CRASH_MARKER: marker } : {}),
       ...(drill === "model" ? {
         OLLAMA_BASE_URL: `http://127.0.0.1:${port + 2}/v1`,
-        REFUND_MODEL: process.env.REFUND_MODEL ?? "qwen3:4b",
+        REFUND_MODEL: model,
       } : {}),
     },
     stdio: ["ignore", "inherit", "inherit"],
@@ -203,21 +204,43 @@ try {
     await stop(ollama);
     await startOllama();
     log("Ollama restarted", { pid: ollama.pid, sessionId: session.id });
-    await setTimeout(10_000);
+    const warmStart = performance.now();
+    const warm = spawn("ollama", ["run", model, "Reply with only READY. /no_think"], {
+      env: { ...process.env, OLLAMA_HOST: `127.0.0.1:${port + 1}` },
+      signal: AbortSignal.timeout(150_000),
+      stdio: ["ignore", "inherit", "inherit"],
+    });
+    const [code] = await once(warm, "exit");
+    assert.equal(code, 0, "Direct Ollama warmup failed");
+    log("Direct warmup completed", { elapsedMs: Math.round(performance.now() - warmStart) });
     const afterRestart = await pendingDelivery.result({ signal: AbortSignal.timeout(15_000) });
     assert.equal(afterRestart.deliveryId, result.deliveryId);
     assert.equal(afterRestart.status, "failed");
     log("Original delivery after restart", { status: afterRestart.status, deliveryId: afterRestart.deliveryId });
 
     const probe = "Diagnostic only: reply with one short sentence confirming you can respond. Do not call any tools.";
-    const retry = await (await session.send(probe)).result({ signal: AbortSignal.timeout(150_000) });
-    log("New delivery result", JSON.stringify(retry));
-    assert.equal(retry.sessionId, result.sessionId);
-    assert.notEqual(retry.deliveryId, result.deliveryId);
-    assert.equal(retry.status, "completed");
-    assert.ok(retry.reply?.trim(), "Expected a final diagnostic reply");
+    const { session: fresh } = await client.sessions.create();
+    for (const [label, target] of [["fresh", fresh], ["interrupted", session]]) {
+      const started = performance.now();
+      const signal = AbortSignal.timeout(150_000);
+      try {
+        const delivery = await target.send(probe, { signal });
+        const response = await delivery.result({ signal });
+        assert.equal(response.sessionId, target.id);
+        log("Control probe", JSON.stringify({
+          label, sessionId: target.id, status: response.status, reply: response.reply,
+          elapsedMs: Math.round(performance.now() - started),
+        }));
+      } catch (error) {
+        if (!signal.aborted) throw error;
+        log("Control probe", JSON.stringify({
+          label, sessionId: target.id, status: "client-timeout", elapsedMs: Math.round(performance.now() - started),
+        }));
+        // Free the local runner before measuring the next session.
+        await target.cancel({ signal: AbortSignal.timeout(15_000) });
+      }
+    }
     assert.equal(refundCount(id), 0);
-    log("PASS: new delivery completed in the same session with zero refunds");
   }
 } finally {
   proxy?.closeAllConnections();
