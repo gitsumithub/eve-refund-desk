@@ -75,7 +75,7 @@ async function start(resume = false) {
   log("eve ready", { pid: server.pid, resume });
 }
 
-async function startModelFault() {
+async function startOllama() {
   const base = `http://127.0.0.1:${port + 1}`;
   ollama = spawn("ollama", ["serve"], {
     env: { ...process.env, OLLAMA_HOST: `127.0.0.1:${port + 1}` },
@@ -83,6 +83,11 @@ async function startModelFault() {
     stdio: "ignore",
   });
   await waitFor(() => fetch(base + "/api/tags", { signal: AbortSignal.timeout(2_000) }).then((r) => r.ok, () => false));
+  return base;
+}
+
+async function startModelFault() {
+  const base = await startOllama();
   proxy = createServer(async (req, res) => {
     try {
       const chunks = [];
@@ -140,7 +145,8 @@ try {
   const prompt = drill === "model"
     ? "Diagnostic only: without calling any tools, write 20 short sentences describing how this fake refund desk works."
     : `Process request ${id} now.`;
-  const pending = (await session.send(prompt)).result({ signal: AbortSignal.timeout(240_000) });
+  const pendingDelivery = await session.send(prompt);
+  const pending = pendingDelivery.result({ signal: AbortSignal.timeout(240_000) });
   pending.catch(() => {});
   if (drill === "approval") {
     const parked = await pending;
@@ -193,6 +199,25 @@ try {
     assert.equal(result.sessionEnded, false);
     assert.equal(refundCount(id), 0);
     log("PASS: interruption observed with zero refunds");
+
+    await stop(ollama);
+    await startOllama();
+    log("Ollama restarted", { pid: ollama.pid, sessionId: session.id });
+    await setTimeout(10_000);
+    const afterRestart = await pendingDelivery.result({ signal: AbortSignal.timeout(15_000) });
+    assert.equal(afterRestart.deliveryId, result.deliveryId);
+    assert.equal(afterRestart.status, "failed");
+    log("Original delivery after restart", { status: afterRestart.status, deliveryId: afterRestart.deliveryId });
+
+    const probe = "Diagnostic only: reply with one short sentence confirming you can respond. Do not call any tools.";
+    const retry = await (await session.send(probe)).result({ signal: AbortSignal.timeout(150_000) });
+    log("New delivery result", JSON.stringify(retry));
+    assert.equal(retry.sessionId, result.sessionId);
+    assert.notEqual(retry.deliveryId, result.deliveryId);
+    assert.equal(retry.status, "completed");
+    assert.ok(retry.reply?.trim(), "Expected a final diagnostic reply");
+    assert.equal(refundCount(id), 0);
+    log("PASS: new delivery completed in the same session with zero refunds");
   }
 } finally {
   proxy?.closeAllConnections();

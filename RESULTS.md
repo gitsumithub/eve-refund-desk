@@ -10,7 +10,9 @@ One session handled all 20 queue entries. The two remaining requests parked in `
 | --- | --- |
 | Kill during approval | R02 waited with zero refunds. After SIGKILL and restart, `approve` completed the original session and the ledger contained one $78 refund. |
 | Kill after commit, before tool return | R01 was already durable when the process died. The original turn settled after restart and the ledger still contained one $12 refund. |
-| Kill Ollama mid-reply | The proxy forwarded 226 bytes of streamed output before stopping the isolated Ollama process. eve reported `MODEL_CALL_FAILED` after three attempts. The delivery failed without a final reply, the session stayed open, and there were no refunds. This drill used Qwen3 4B. |
+| Kill and restart Ollama mid-reply | The proxy forwarded 226 bytes before killing the isolated Qwen3 4B server mid-stream. eve reported `MODEL_CALL_FAILED` after three attempts and kept the session open. After restarting Ollama and waiting ten seconds, the original delivery still reported `failed`. The ledger stayed empty. |
 | One-token output cap | eve offered a budget interaction before starting its next model call. Sending `stop` cancelled the turn and left the ledger empty. |
+
+The original delivery stayed failed in both retests. I then sent a new delivery in the same session after each restart: the original 20-sentence prompt in the first run and a one-sentence health probe in the second. Neither produced a final reply within the 150-second client observation window. Both retests used the same local provider and model.
 
 [Two-minute replay of captured approval drill output](kill-and-resume.mp4) · [Friction log](FRICTION.md)
