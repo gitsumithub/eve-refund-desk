@@ -1,0 +1,122 @@
+[
+  {
+    "id": "R01",
+    "orderId": "O01",
+    "amountCents": 1200,
+    "flagged": false
+  },
+  {
+    "id": "R02",
+    "orderId": "O02",
+    "amountCents": 7800,
+    "flagged": false
+  },
+  {
+    "id": "R03",
+    "orderId": "O03",
+    "amountCents": 800,
+    "flagged": false
+  },
+  {
+    "id": "R04",
+    "orderId": null,
+    "amountCents": 5000,
+    "flagged": false
+  },
+  {
+    "id": "R05",
+    "orderId": "O05",
+    "amountCents": 2600,
+    "flagged": false
+  },
+  {
+    "id": "R06",
+    "orderId": "O06",
+    "amountCents": 1300,
+    "flagged": true
+  },
+  {
+    "id": "R07",
+    "orderId": "O07",
+    "amountCents": 5100,
+    "flagged": false
+  },
+  {
+    "id": "R08",
+    "orderId": "O08",
+    "amountCents": 1900,
+    "flagged": false
+  },
+  {
+    "id": "R01",
+    "orderId": "O01",
+    "amountCents": 1200,
+    "flagged": false
+  },
+  {
+    "id": "R09",
+    "orderId": "O09",
+    "amountCents": 3700,
+    "flagged": false
+  },
+  {
+    "id": "R10",
+    "orderId": "O10",
+    "amountCents": 700,
+    "flagged": false
+  },
+  {
+    "id": "R11",
+    "orderId": null,
+    "amountCents": 4200,
+    "flagged": false
+  },
+  {
+    "id": "R12",
+    "orderId": "O12",
+    "amountCents": 5001,
+    "flagged": false
+  },
+  {
+    "id": "R13",
+    "orderId": "O13",
+    "amountCents": 3000,
+    "flagged": false
+  },
+  {
+    "id": "R14",
+    "orderId": "O14",
+    "amountCents": 1000,
+    "flagged": false
+  },
+  {
+    "id": "R15",
+    "orderId": "O15",
+    "amountCents": 2000,
+    "flagged": true
+  },
+  {
+    "id": "R16",
+    "orderId": "O16",
+    "amountCents": 300,
+    "flagged": false
+  },
+  {
+    "id": "R17",
+    "orderId": "O17",
+    "amountCents": 4900,
+    "flagged": false
+  },
+  {
+    "id": "R18",
+    "orderId": "O18",
+    "amountCents": 2500,
+    "flagged": false
+  },
+  {
+    "id": "R02",
+    "orderId": "O02",
+    "amountCents": 7800,
+    "flagged": false
+  }
+]

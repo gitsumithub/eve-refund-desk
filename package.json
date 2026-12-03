@@ -1,0 +1,22 @@
+{
+  "name": "eve-refund-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "eve dev --host 127.0.0.1 --port 17402 --no-ui --no-default-extensions",
+    "desk": "node scripts/desk.mjs",
+    "drill": "node scripts/drill.mjs",
+    "build": "eve build",
+    "start": "eve start --host 127.0.0.1 --port 17402 --no-schedules"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.98",
+    "eve": "1.7.0",
+    "just-bash": "3.6.1",
+    "zod": "4.6.7"
+  }
+}
