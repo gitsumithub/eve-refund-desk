@@ -60,7 +60,10 @@ async function start(resume = false) {
       REFUND_DESK_TOKEN: token,
       ...(drill === "limit" ? { REFUND_OUTPUT_CAP: "1" } : {}),
       ...(drill === "commit" && !resume ? { REFUND_CRASH_MARKER: marker } : {}),
-      ...(drill === "model" ? { OLLAMA_BASE_URL: `http://127.0.0.1:${port + 2}/v1` } : {}),
+      ...(drill === "model" ? {
+        OLLAMA_BASE_URL: `http://127.0.0.1:${port + 2}/v1`,
+        REFUND_MODEL: process.env.REFUND_MODEL ?? "qwen3:4b",
+      } : {}),
     },
     stdio: ["ignore", "inherit", "inherit"],
   });
@@ -166,7 +169,7 @@ try {
     await waitFor(async () => (await events(session)).some((event) => event.type === "turn.settled"));
     const history = await events(session);
     log("Replay tool and settlement events", JSON.stringify(history.filter((event) =>
-      event.type.startsWith("tool.") || event.type === "turn.settled")));
+      event.type.startsWith("call.") || event.type === "turn.settled")));
     assert.equal(refundCount(id), 1);
     log("PASS: one ledger row after replay");
   } else if (drill === "limit") {

@@ -20,7 +20,7 @@ In a second terminal in the same directory:
 npm run desk
 ```
 
-The first request is routine. Later prompts accept `approve` or `deny`; the two missing order IDs are `O04` and `O11`. Run `npm run desk -- --demo` to supply the fixture answers automatically. The first model download is 4.7 GB and depends on your connection. No Jaccard account, Docker, or model API key is required.
+The first request is routine. Later prompts accept `approve` or `deny`; the two missing order IDs are `O04` and `O11`. Run `npm run desk -- --demo` to supply the fixture answers automatically. With Ollama installed and the model cached, the measured fresh-clone install took 25 seconds and a quiet server start through the first verified refund took 45 seconds. The first model download is 4.7 GB and depends on your connection. No Jaccard account, Docker, or model API key is required.
 
 ## What gets enforced
 
@@ -46,6 +46,7 @@ Run each command from the repo root. Each drill uses a temporary project, a clea
 ```sh
 npm run drill -- approval
 npm run drill -- commit
+ollama pull qwen3:4b
 npm run drill -- model
 npm run drill -- limit
 ```
@@ -55,4 +56,4 @@ npm run drill -- limit
 - **Model** interrupts an isolated Ollama server after its first streamed text chunk. The harness prints the delivery and stream outcome.
 - **Limit** sets the output cap to one token, observes the budget interaction, sends `stop`, and checks the ledger.
 
-See [friction log](FRICTION.md) for setup and runtime findings.
+See the [results](RESULTS.md), [friction log](FRICTION.md), and [two-minute approval replay](kill-and-resume.mp4).
